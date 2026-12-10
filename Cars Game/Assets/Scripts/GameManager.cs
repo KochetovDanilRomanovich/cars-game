@@ -13,8 +13,6 @@ public struct GameResult
 public class GameManager : MonoBehaviour
 {
     [Header("Ссылки")]
-    [SerializeField] private Transform player;
-    [SerializeField] private PlayerCollision playerCollision;
     [SerializeField] private TrafficManager trafficManager;
 
     [Header("Очки")]
@@ -25,19 +23,23 @@ public class GameManager : MonoBehaviour
     
     [Header("Экономика")]
     [SerializeField] private int scorePerCoin = 100;
-    [SerializeField] private string coinsPlayerPrefsKey = "Coins";
 
     public event Action<int> OnScoreChanged;
     public event Action<GameResult> OnGameOver;
-    public event Action OnGameStarted;
+    public event Action OnGameStarted;   
 
     public GameState CurrentState { get; private set; } = GameState.Playing;
     public int CurrentScore => Mathf.FloorToInt(_accumulatedScore);
 
+    private Transform player;
+    private PlayerCollision playerCollision;
+    private PlayerMovement playerMovement; 
     private float _accumulatedScore;
     private float _lastPlayerZ;
     private float _elapsedTime;
     private int _lastDisplayedScore;
+
+    public float CurrentSpeed => playerMovement != null ? playerMovement.CurrentSpeed : 0f;
 
     private void Awake()
     {
@@ -46,11 +48,23 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        if (trafficManager != null)
+            trafficManager.OnCarOvertaken += HandleOvertake;
+    }
+
+    public void SetPlayer(Transform playerTransform)
+    {
+        player = playerTransform;
+        playerCollision = player.GetComponent<PlayerCollision>();
+        playerMovement = player.GetComponent<PlayerMovement>();
+
+        if (playerCollision != null)
+            playerCollision.OnPlayerCrashed += HandleCrash;
+
+        if (trafficManager != null)
+            trafficManager.SetPlayer(player);
+
         _lastPlayerZ = player.position.z;
-        
-        playerCollision.OnPlayerCrashed += HandleCrash;
-        trafficManager.OnCarOvertaken += HandleOvertake;
-        
         OnGameStarted?.Invoke();
     }
 
@@ -64,7 +78,7 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
-        if (CurrentState != GameState.Playing) return;
+        if (CurrentState != GameState.Playing || player == null) return;
 
         _elapsedTime += Time.deltaTime;
         AccumulateDistanceScore();
@@ -79,7 +93,6 @@ public class GameManager : MonoBehaviour
 
         float safeDeltaTime = Mathf.Max(Time.deltaTime, 0.0001f);
         float speed = deltaZ / safeDeltaTime;
-
         float points = deltaZ * pointsPerUnit;
 
         if (speed > speedBonusThreshold)
@@ -106,8 +119,10 @@ public class GameManager : MonoBehaviour
     private void HandleOvertake()
     {
         if (CurrentState != GameState.Playing) return;
+        
         _accumulatedScore += overtakeBonus;
         TryNotifyScoreChanged();
+    
     }
 
     private void HandleCrash()
@@ -119,10 +134,8 @@ public class GameManager : MonoBehaviour
 
         int finalScore = CurrentScore;
         int earnedCoins = Mathf.Max(0, finalScore / scorePerCoin);
-
-        int totalCoins = PlayerPrefs.GetInt(coinsPlayerPrefsKey, 0) + earnedCoins;
-        PlayerPrefs.SetInt(coinsPlayerPrefsKey, totalCoins);
-        PlayerPrefs.Save();
+        
+        SaveManager.AddCoins(earnedCoins);
 
         var result = new GameResult
         {

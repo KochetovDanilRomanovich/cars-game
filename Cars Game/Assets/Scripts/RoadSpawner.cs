@@ -4,12 +4,13 @@ using System;
 
 public class RoadSpawner : MonoBehaviour
 {
-    [Header("Настройки")]
-    [SerializeField] private Transform player;            
+    [Header("Настройки")]           
     [SerializeField] private GameObject roadPrefab;         
     [SerializeField] private int initialSegments = 6;       
     [SerializeField] private float segmentLength = 20f;     
 
+
+    private Transform player;
     private Queue<GameObject> _roadQueue = new Queue<GameObject>();
     private float _spawnZPosition = 0f;
 
@@ -23,6 +24,8 @@ public class RoadSpawner : MonoBehaviour
 
     private void Update()
     {
+        if (player == null) return;
+        
         if (player.position.z + (segmentLength * 2) > _spawnZPosition)
         {
             RecycleRoadSegment();
@@ -44,5 +47,10 @@ public class RoadSpawner : MonoBehaviour
         _roadQueue.Enqueue(oldRoad);
         
         _spawnZPosition += segmentLength;
+    }
+
+        public void SetPlayer(Transform playerTransform)
+    {
+        player = playerTransform;
     }
 }

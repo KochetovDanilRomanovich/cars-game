@@ -5,7 +5,7 @@ using System;
 public class TrafficManager : MonoBehaviour
 {
     [Header("Ссылки")]
-    [SerializeField] private Transform player;
+    private Transform player; 
     [SerializeField] private TrafficCar carPrefab;
 
     [Header("Пул")]
@@ -62,8 +62,9 @@ public class TrafficManager : MonoBehaviour
 
     private void Update()
     {
-        float distanceKm = Mathf.Max(0, player.position.z) / 1000f;
+        if (player == null) return;
 
+        float distanceKm = Mathf.Max(0, player.position.z) / 1000f;
         float carSpacing = Mathf.Max(minCarSpacing, carSpacingCurve.Evaluate(distanceKm));
         float speedMultiplier = speedMultiplierCurve.Evaluate(distanceKm);
 
@@ -108,5 +109,10 @@ public class TrafficManager : MonoBehaviour
     public void NotifyOvertake()
     {
         OnCarOvertaken?.Invoke();
+    }
+
+    public void SetPlayer(Transform playerTransform)
+    {
+    player = playerTransform;
     }
 }

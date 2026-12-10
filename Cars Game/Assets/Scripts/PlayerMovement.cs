@@ -15,6 +15,7 @@ public class PlayerMovement : MonoBehaviour
     private PlayerInput _input;
     private Rigidbody _rb;
     private float _currentSpeed;
+    public float CurrentSpeed => _currentSpeed;
     private float _smoothedInputX;
 
     private void Awake()
@@ -43,5 +44,12 @@ public class PlayerMovement : MonoBehaviour
         newPosition.x = Mathf.Clamp(newPosition.x, -maxLateralPosition, maxLateralPosition);
 
         _rb.MovePosition(newPosition);
+    }
+
+    public void Setup(CarData carData)
+    {
+    forwardSpeed = carData.MaxSpeed;
+    acceleration = carData.Acceleration;
+    _currentSpeed = forwardSpeed;
     }
 }

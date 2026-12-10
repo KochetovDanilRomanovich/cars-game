@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aee8094f77d5e474d945a6fb08f19d42, type: 3}
+  m_Name: Car2
+  m_EditorClassIdentifier: Assembly-CSharp::CarData
+  Id: car_2
+  DisplayName: Car 2
+  Prefab: {fileID: 3076327900916362996, guid: f189b92bee6b2c748be9588c2236a481, type: 3}
+  Price: 10
+  MaxSpeed: 20
+  Acceleration: 15

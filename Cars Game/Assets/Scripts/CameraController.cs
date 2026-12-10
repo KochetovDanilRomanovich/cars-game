@@ -3,11 +3,13 @@ using UnityEngine.InputSystem;
 
 public class CameraController : MonoBehaviour
 {
-    [Header("Настройки")]
-    [SerializeField] private Transform target;           
+    [Header("Настройки")]          
     [SerializeField] private Vector3 offset = new Vector3(0f, 5f, -7f);
     [SerializeField] private Vector3 cameraRotation = new Vector3(30f, 0f, 0f);
     [SerializeField] private float followSpeed = 5f;
+
+    private Transform target;
+
 
     private ICameraMode _currentMode;
     private ICameraMode _followMode;
@@ -33,5 +35,10 @@ public class CameraController : MonoBehaviour
             _currentMode = (_currentMode == _followMode) ? _fixedXMode : _followMode;
             Debug.Log($"Режим камеры: {_currentMode.GetType().Name}");
         }
+    }
+
+    public void SetTarget(Transform newTarget)
+    {
+        target = newTarget;
     }
 }

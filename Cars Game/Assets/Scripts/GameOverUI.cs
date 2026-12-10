@@ -50,6 +50,10 @@ public class GameOverUI : MonoBehaviour
 
     private void OnMenu()
     {
+    #if UNITY_EDITOR
+        UnityEditor.Selection.activeObject = null;
+    #endif
+        Time.timeScale = 1f;
         SceneManager.LoadScene(0);
     }
 }
