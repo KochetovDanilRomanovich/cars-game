@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using VContainer;
 
 public class CameraController : MonoBehaviour
 {
@@ -8,12 +9,16 @@ public class CameraController : MonoBehaviour
     [SerializeField] private Vector3 cameraRotation = new Vector3(30f, 0f, 0f);
     [SerializeField] private float followSpeed = 5f;
 
-    private Transform target;
-
-
+    private PlayerContext _playerContext;
     private ICameraMode _currentMode;
     private ICameraMode _followMode;
     private ICameraMode _fixedXMode;
+
+    [Inject]
+    public void Construct(PlayerContext playerContext)
+    {
+        _playerContext = playerContext;
+    }
 
     private void Start()
     {
@@ -24,6 +29,7 @@ public class CameraController : MonoBehaviour
 
     private void LateUpdate()
     {
+        Transform target = _playerContext.PlayerTransform;
         if (target == null) return;
 
         Quaternion rotation = Quaternion.Euler(cameraRotation);
@@ -35,10 +41,5 @@ public class CameraController : MonoBehaviour
             _currentMode = (_currentMode == _followMode) ? _fixedXMode : _followMode;
             Debug.Log($"Режим камеры: {_currentMode.GetType().Name}");
         }
-    }
-
-    public void SetTarget(Transform newTarget)
-    {
-        target = newTarget;
     }
 }

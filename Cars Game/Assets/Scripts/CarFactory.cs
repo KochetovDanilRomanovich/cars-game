@@ -1,22 +1,29 @@
 using UnityEngine;
-using System.Collections.Generic;
+using VContainer;
 
 public class CarFactory : MonoBehaviour
 {
-    [Header("Все возможные конфигурации машин")]
-    [SerializeField] private List<CarData> allCarData;
-    
     [Header("Точка спавна")]
     [SerializeField] private Transform spawnPoint;
 
+    private ShopConfig _shopConfig;
+    private SaveManager _saveManager;
+
+    [Inject]
+    public void Construct(ShopConfig shopConfig, SaveManager saveManager)
+    {
+        _shopConfig = shopConfig;
+        _saveManager = saveManager;
+    }
+
     public GameObject SpawnSelectedCar()
     {
-        string selectedId = SaveManager.GetSelectedCarId();
+        string selectedId = _saveManager.GetSelectedCarId();
 
-        CarData selectedData = allCarData.Find(car => car.Id == selectedId);
+        CarData selectedData = _shopConfig.AllCars.Find(car => car.Id == selectedId);
 
         if (selectedData == null) 
-            selectedData = allCarData[0];
+            selectedData = _shopConfig.AllCars[0];
 
         GameObject carInstance = Instantiate(selectedData.Prefab, spawnPoint.position, spawnPoint.rotation);
         

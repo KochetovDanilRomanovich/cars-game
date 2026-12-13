@@ -2,11 +2,10 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
+using VContainer;
 
 public class ShopUI : MonoBehaviour
 {
-    [SerializeField] private ShopManager shopManager;
-    
     [Header("UI Элементы")]
     [SerializeField] private TextMeshProUGUI carNameText;
     [SerializeField] private TextMeshProUGUI priceText;
@@ -21,35 +20,40 @@ public class ShopUI : MonoBehaviour
     [Header("Ошибки")]
     [SerializeField] private GameObject notEnoughCoinsPanel;
 
-    [Header("Гараж и Камера")]
-    [SerializeField] private GarageSpawner garageSpawner;
-    [SerializeField] private MenuCameraController cameraController;
-
+    private ShopManager _shopManager;
+    private GarageSpawner _garageSpawner;
+    private MenuCameraController _cameraController;
     private Coroutine _warningCoroutine;
 
-        private void Awake()
+    [Inject]
+    public void Construct(ShopManager shopManager, GarageSpawner garageSpawner, MenuCameraController cameraController)
     {
-        shopManager.OnCarSelectedForView += UpdateView;
-        shopManager.OnCoinsChanged += UpdateCoinsText;
-        shopManager.OnNotEnoughCoins += ShowWarning;
+        _shopManager = shopManager;
+        _garageSpawner = garageSpawner;
+        _cameraController = cameraController;
+    }
+
+    private void Awake()
+    {
+        _shopManager.OnCarSelectedForView += UpdateView;
+        _shopManager.OnCoinsChanged += UpdateCoinsText;
+        _shopManager.OnNotEnoughCoins += ShowWarning;
     }
 
     private void Start()
     {
-        buyButton.onClick.AddListener(shopManager.BuyCurrentCar);
-        playButton.onClick.AddListener(shopManager.PlayCurrentCar);
-        nextButton.onClick.AddListener(shopManager.NextCar);
-        prevButton.onClick.AddListener(shopManager.PreviousCar);
+        buyButton.onClick.AddListener(_shopManager.BuyCurrentCar);
+        playButton.onClick.AddListener(_shopManager.PlayCurrentCar);
+        nextButton.onClick.AddListener(_shopManager.NextCar);
+        prevButton.onClick.AddListener(_shopManager.PreviousCar);
 
-        playButton.onClick.AddListener(() => UnityEngine.SceneManagement.SceneManager.LoadScene("GameScene"));
-
-        if (garageSpawner != null && cameraController != null)
+        if (_garageSpawner != null && _cameraController != null)
         {
-            cameraController.Setup(garageSpawner.SpawnedCars);
-            shopManager.OnCarIndexChanged += cameraController.SetTarget;
+            _cameraController.Setup(_garageSpawner.SpawnedCars);
+            _shopManager.OnCarIndexChanged += _cameraController.SetTarget;
         }
 
-        shopManager.ForceUpdateUI();  
+        _shopManager.ForceUpdateUI();  
 
         if (notEnoughCoinsPanel != null) 
             notEnoughCoinsPanel.SetActive(false);
@@ -57,24 +61,21 @@ public class ShopUI : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (shopManager != null)
+        if (_shopManager != null)
         {
-            shopManager.OnCarSelectedForView -= UpdateView;
-            shopManager.OnCoinsChanged -= UpdateCoinsText;
-            shopManager.OnNotEnoughCoins -= ShowWarning;
+            _shopManager.OnCarSelectedForView -= UpdateView;
+            _shopManager.OnCoinsChanged -= UpdateCoinsText;
+            _shopManager.OnNotEnoughCoins -= ShowWarning;
 
-            if (cameraController != null)
-                shopManager.OnCarIndexChanged -= cameraController.SetTarget;
+            if (_cameraController != null)
+                _shopManager.OnCarIndexChanged -= _cameraController.SetTarget;
         }
     }
 
     private void ShowWarning()
     {
         if (notEnoughCoinsPanel == null) return;
-
-        if (_warningCoroutine != null)
-            StopCoroutine(_warningCoroutine);
-
+        if (_warningCoroutine != null) StopCoroutine(_warningCoroutine);
         _warningCoroutine = StartCoroutine(WarningRoutine());
     }
 

@@ -2,11 +2,10 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using UnityEngine.SceneManagement;
+using VContainer;
 
 public class ShopManager : MonoBehaviour
 {
-    [Header("База данных всех машин")]
-    [SerializeField] private List<CarData> allCars;
 
     public event Action<CarData,bool> OnCarSelectedForView;
     public event Action<int> OnCoinsChanged;
@@ -17,10 +16,20 @@ public class ShopManager : MonoBehaviour
 
     public int CurrentCarIndex { get; private set; } = 0;
 
+    private SaveManager _saveManager;
+    private List<CarData> _allCars;
+
+    [Inject]
+    public void Construct(SaveManager saveManager, ShopConfig shopConfig)
+    {
+        _saveManager = saveManager;
+        _allCars = shopConfig.AllCars;
+    }
+
     private void Start()
     {
-        string lastPlayedId = SaveManager.GetSelectedCarId();
-        int foundIndex = allCars.FindIndex(car => car.Id == lastPlayedId);
+        string lastPlayedId = _saveManager.GetSelectedCarId();
+        int foundIndex = _allCars.FindIndex(car => car.Id == lastPlayedId);
         
         if (foundIndex != -1) 
             CurrentCarIndex = foundIndex;
@@ -30,27 +39,27 @@ public class ShopManager : MonoBehaviour
 
     public void NextCar()
     {
-        CurrentCarIndex = (CurrentCarIndex + 1) % allCars.Count;
+        CurrentCarIndex = (CurrentCarIndex + 1) % _allCars.Count;
         UpdateUI();
     }
 
     public void PreviousCar()
     {
         CurrentCarIndex--;
-        if (CurrentCarIndex < 0) CurrentCarIndex = allCars.Count - 1;
+        if (CurrentCarIndex < 0) CurrentCarIndex = _allCars.Count - 1;
         UpdateUI();
     }
 
     public void BuyCurrentCar()
     {
-        CarData car = allCars[CurrentCarIndex];
+        CarData car = _allCars[CurrentCarIndex];
         
-        if (SaveManager.IsCarUnlocked(car.Id)) return;
+        if (_saveManager.IsCarUnlocked(car.Id)) return;
 
-        if (SaveManager.TrySpendCoins(car.Price))
+        if (_saveManager.TrySpendCoins(car.Price))
         {
-            SaveManager.UnlockCar(car.Id);
-            OnCoinsChanged?.Invoke(SaveManager.GetCoins());
+            _saveManager.UnlockCar(car.Id);
+            OnCoinsChanged?.Invoke(_saveManager.GetCoins());
             UpdateUI();
         }
         else
@@ -61,27 +70,25 @@ public class ShopManager : MonoBehaviour
 
     public void PlayCurrentCar()
     {
-        CarData car = allCars[CurrentCarIndex];
-        
-        if (!SaveManager.IsCarUnlocked(car.Id)) return;
+        CarData car = _allCars[CurrentCarIndex];
+        if (!_saveManager.IsCarUnlocked(car.Id)) return;
 
-        SaveManager.SelectCar(car.Id);
+        _saveManager.SelectCar(car.Id);
         SceneManager.LoadScene("GameScene");
+    }
+
+    public void ForceUpdateUI()
+    {
+        OnCoinsChanged?.Invoke(_saveManager.GetCoins());
+        UpdateUI();
     }
 
     private void UpdateUI()
     {
-        CarData car = allCars[CurrentCarIndex];
-        bool isUnlocked = SaveManager.IsCarUnlocked(car.Id);
-        bool isSelected = SaveManager.GetSelectedCarId() == car.Id;
+        CarData car = _allCars[CurrentCarIndex];
+        bool isUnlocked = _saveManager.IsCarUnlocked(car.Id);
 
         OnCarSelectedForView?.Invoke(car, isUnlocked);
         OnCarIndexChanged?.Invoke(CurrentCarIndex);
-    }
-
-        public void ForceUpdateUI()
-    {
-        OnCoinsChanged?.Invoke(SaveManager.GetCoins());
-        UpdateUI();
     }
 }

@@ -2,6 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.SceneManagement;
+using VContainer;
+using DG.Tweening;
 
 public class GameOverUI : MonoBehaviour
 {
@@ -17,26 +19,39 @@ public class GameOverUI : MonoBehaviour
     [SerializeField] private Button restartButton;
     [SerializeField] private Button menuButton;
 
-    [Header("Ссылки")]
-    [SerializeField] private GameManager gameManager;
+    private GameManager _gameManager;
+
+    [Inject]
+    public void Construct(GameManager gameManager)
+    {
+        _gameManager = gameManager;
+        _gameManager.OnGameOver += ShowResults;
+    }
 
     private void Start()
     {
         gameOverPanel.SetActive(false);
-        gameManager.OnGameOver += ShowResults;
-
         restartButton.onClick.AddListener(OnRestart);
         menuButton.onClick.AddListener(OnMenu);
     }
 
     private void OnDestroy()
     {
-        if (gameManager != null)
-            gameManager.OnGameOver -= ShowResults;
+        if (_gameManager != null)
+            _gameManager.OnGameOver -= ShowResults;
     }
 
     private void ShowResults(GameResult result)
     {
+        gameOverPanel.SetActive(true);
+    
+        gameOverPanel.transform.localScale = Vector3.zero;
+
+        gameOverPanel.transform.DOScale(Vector3.one, 0.5f)
+            .SetEase(Ease.OutBack)
+            .SetUpdate(true); 
+
+
         gameOverPanel.SetActive(true);
         scoreText.text = $"Очки: {result.Score}";
         coinsText.text = $"Монеты: +{result.Coins}";

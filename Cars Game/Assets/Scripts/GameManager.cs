@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using VContainer;
 
 public enum GameState { Playing, GameOver }
 
@@ -12,10 +13,7 @@ public struct GameResult
 
 public class GameManager : MonoBehaviour
 {
-    [Header("Ссылки")]
-    [SerializeField] private TrafficManager trafficManager;
-
-    [Header("Очки")]
+    [Header("Настройки очков")]
     [SerializeField] private float pointsPerUnit = 2f;
     [SerializeField] private float speedBonusThreshold = 25f;
     [SerializeField] private float speedBonusMultiplier = 1.5f;
@@ -31,6 +29,9 @@ public class GameManager : MonoBehaviour
     public GameState CurrentState { get; private set; } = GameState.Playing;
     public int CurrentScore => Mathf.FloorToInt(_accumulatedScore);
 
+    private TrafficManager _trafficManager;
+    private SaveManager _saveManager;
+    
     private Transform player;
     private PlayerCollision playerCollision;
     private PlayerMovement playerMovement; 
@@ -41,6 +42,13 @@ public class GameManager : MonoBehaviour
 
     public float CurrentSpeed => playerMovement != null ? playerMovement.CurrentSpeed : 0f;
 
+    [Inject]
+    public void Construct(TrafficManager trafficManager, SaveManager saveManager)
+    {
+        _trafficManager = trafficManager;
+        _saveManager = saveManager;
+    }
+
     private void Awake()
     {
         Time.timeScale = 1f;
@@ -48,8 +56,8 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        if (trafficManager != null)
-            trafficManager.OnCarOvertaken += HandleOvertake;
+        if (_trafficManager != null)
+            _trafficManager.OnCarOvertaken += HandleOvertake;
     }
 
     public void SetPlayer(Transform playerTransform)
@@ -61,8 +69,8 @@ public class GameManager : MonoBehaviour
         if (playerCollision != null)
             playerCollision.OnPlayerCrashed += HandleCrash;
 
-        if (trafficManager != null)
-            trafficManager.SetPlayer(player);
+        if (_trafficManager != null)
+            _trafficManager.SetPlayer(player);
 
         _lastPlayerZ = player.position.z;
         OnGameStarted?.Invoke();
@@ -72,8 +80,8 @@ public class GameManager : MonoBehaviour
     {
         if (playerCollision != null)
             playerCollision.OnPlayerCrashed -= HandleCrash;
-        if (trafficManager != null)
-            trafficManager.OnCarOvertaken -= HandleOvertake;
+        if (_trafficManager != null)
+            _trafficManager.OnCarOvertaken -= HandleOvertake;
     }
 
     private void Update()
@@ -119,10 +127,8 @@ public class GameManager : MonoBehaviour
     private void HandleOvertake()
     {
         if (CurrentState != GameState.Playing) return;
-        
         _accumulatedScore += overtakeBonus;
         TryNotifyScoreChanged();
-    
     }
 
     private void HandleCrash()
@@ -135,7 +141,7 @@ public class GameManager : MonoBehaviour
         int finalScore = CurrentScore;
         int earnedCoins = Mathf.Max(0, finalScore / scorePerCoin);
         
-        SaveManager.AddCoins(earnedCoins);
+        _saveManager.AddCoins(earnedCoins);
 
         var result = new GameResult
         {

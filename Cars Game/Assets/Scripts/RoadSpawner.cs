@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.Collections.Generic;
-using System;
+using VContainer;
 
 public class RoadSpawner : MonoBehaviour
 {
@@ -9,10 +9,15 @@ public class RoadSpawner : MonoBehaviour
     [SerializeField] private int initialSegments = 6;       
     [SerializeField] private float segmentLength = 20f;     
 
-
-    private Transform player;
+    private PlayerContext _playerContext;
     private Queue<GameObject> _roadQueue = new Queue<GameObject>();
     private float _spawnZPosition = 0f;
+
+    [Inject]
+    public void Construct(PlayerContext playerContext)
+    {
+        _playerContext = playerContext;
+    }
 
     private void Start()
     {
@@ -24,6 +29,8 @@ public class RoadSpawner : MonoBehaviour
 
     private void Update()
     {
+        Transform player = _playerContext.PlayerTransform;
+        
         if (player == null) return;
         
         if (player.position.z + (segmentLength * 2) > _spawnZPosition)
@@ -47,10 +54,5 @@ public class RoadSpawner : MonoBehaviour
         _roadQueue.Enqueue(oldRoad);
         
         _spawnZPosition += segmentLength;
-    }
-
-        public void SetPlayer(Transform playerTransform)
-    {
-        player = playerTransform;
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using VContainer;
 
 public class TrafficCar : MonoBehaviour
 {
@@ -15,6 +16,12 @@ public class TrafficCar : MonoBehaviour
     [SerializeField] private float brakeSpeed = 25f;  
     [SerializeField] private float accelerateSpeed = 3f; 
 
+    [Inject]
+    public void InjectDependencies(TrafficManager manager)
+    {
+        _manager = manager;
+    }
+
     private float _currentSpeed;
     private float _targetSpeed;
     private float _direction;
@@ -22,9 +29,8 @@ public class TrafficCar : MonoBehaviour
 
     public float Direction => _direction;
 
-    public void Initialize(TrafficManager manager, float direction, float speedMultiplier = 1f)
+    public void Initialize(float direction, float speedMultiplier = 1f)
     {
-        _manager = manager;
         _direction = direction;
     
         _targetSpeed = direction < 0
@@ -75,6 +81,8 @@ public class TrafficCar : MonoBehaviour
 
     private void CheckDespawn()
     {
+        if (_manager == null) return;
+
         float playerZ = _manager.PlayerZPosition;
         float z = transform.position.z;
 

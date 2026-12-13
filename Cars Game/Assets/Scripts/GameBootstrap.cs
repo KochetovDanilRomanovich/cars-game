@@ -1,21 +1,19 @@
 using UnityEngine;
+using VContainer;
 
 public class GameBootstrap : MonoBehaviour
 {
-    [Header("Ссылки")]
     [SerializeField] private CarFactory carFactory;
     [SerializeField] private GameManager gameManager;
-    [SerializeField] private CameraController cameraController;
-    [SerializeField] private RoadSpawner roadSpawner;
+    
+    [Inject] private PlayerContext _playerContext; 
 
     private void Start()
     {
         GameObject playerObj = carFactory.SpawnSelectedCar();
-        
-        cameraController.SetTarget(playerObj.transform);
+
+        _playerContext.PlayerTransform = playerObj.transform;
 
         gameManager.SetPlayer(playerObj.transform);
-
-        roadSpawner.SetPlayer(playerObj.transform);
     }
 }

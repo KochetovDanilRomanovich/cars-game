@@ -47,6 +47,6 @@ public class LaneSpawner
     {
         TrafficCar car = _manager.GetFromPool();
         car.transform.position = new Vector3(_laneX, _manager.SpawnYOffset, _nextSpawnZ);
-        car.Initialize(_manager, _isOncoming ? -1f : 1f, speedMultiplier);
+        car.Initialize(_isOncoming ? -1f : 1f, speedMultiplier);
     }
 }

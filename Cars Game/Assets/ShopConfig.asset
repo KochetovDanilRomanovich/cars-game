@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d0b7a8ec5e64bd42932d58409c0e822, type: 3}
+  m_Name: ShopConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ShopConfig
+  AllCars:
+  - {fileID: 11400000, guid: 314467d86e878414ebc1f1e8ba7b532f, type: 2}
+  - {fileID: 11400000, guid: 8d30d3aa71b2730439c963978b36c0af, type: 2}
+  - {fileID: 11400000, guid: de803e76178676b46b9637e0644317ff, type: 2}
+  - {fileID: 11400000, guid: c67356c49a0d5394cae32d431b242717, type: 2}
+  - {fileID: 11400000, guid: a96dc87620572dc43ac232fd105e0129, type: 2}
