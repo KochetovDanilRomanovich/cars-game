@@ -48,13 +48,13 @@ public class InGameHUD : MonoBehaviour
 
     private void UpdateScore(int score)
     {
-        scoreText.text = $"Очки: {score}";
+        scoreText.text = $"Score: {score}";
     }
 
     private void UpdateSpeed(float speed)
     {
         float kmh = speed * speedToKmhMultiplier;
-        speedText.text = $"{kmh:F0} км/ч"; 
+        speedText.text = $"{kmh:F0} km/h"; 
     }
 
     private void HandleGameOver(GameResult result)

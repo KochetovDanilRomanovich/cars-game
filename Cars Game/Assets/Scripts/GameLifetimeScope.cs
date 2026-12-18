@@ -12,7 +12,6 @@ public class GameLifetimeScope : LifetimeScope
         builder.RegisterInstance(trafficConfig);
         builder.RegisterInstance(shopConfig);
 
-        builder.Register<SaveManager>(Lifetime.Singleton);
         builder.Register<PlayerContext>(Lifetime.Singleton);
 
         builder.RegisterComponentInHierarchy<TrafficManager>();

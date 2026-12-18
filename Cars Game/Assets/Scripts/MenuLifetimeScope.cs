@@ -8,7 +8,6 @@ public class MenuLifetimeScope : LifetimeScope
 
     protected override void Configure(IContainerBuilder builder)
     {
-        builder.Register<SaveManager>(Lifetime.Singleton);
         builder.RegisterInstance(shopConfig);
 
         builder.RegisterComponentInHierarchy<ShopManager>();

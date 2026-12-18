@@ -16,5 +16,5 @@ MonoBehaviour:
   DisplayName: Car 3
   Prefab: {fileID: 8682240169751371970, guid: 4f090a036ac8bc74d9f215bd7f76eea5, type: 3}
   Price: 100
-  MaxSpeed: 20
+  MaxSpeed: 25
   Acceleration: 15

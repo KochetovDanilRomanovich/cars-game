@@ -53,9 +53,9 @@ public class GameOverUI : MonoBehaviour
 
 
         gameOverPanel.SetActive(true);
-        scoreText.text = $"Очки: {result.Score}";
-        coinsText.text = $"Монеты: +{result.Coins}";
-        timeText.text = $"Время: {result.Time:F1}с";
+        scoreText.text = $"Score: {result.Score}";
+        coinsText.text = $"Money: +{result.Coins}";
+        timeText.text = $"Time: {result.Time:F1}s";
     }
 
     private void OnRestart()

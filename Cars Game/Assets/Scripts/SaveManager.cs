@@ -1,44 +1,100 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class SaveManager
+public class SaveManager : IDisposable
 {
-    private const string CoinsKey = "TotalCoins";
-    private const string SelectedCarKey = "SelectedCarId";
-    private const string UnlockedCarsKey = "UnlockedCars_";
+    private const string SaveKey = "CarsGame.Save";
+    private const string DefaultSelectedCarId = "car_1";
 
-    public int GetCoins() => PlayerPrefs.GetInt(CoinsKey, 0);
+    private readonly SaveData _data;
+    private bool _isDirty;
+
+    public SaveManager()
+    {
+        _data = Load();
+        Application.quitting += Save;
+    }
+    private static SaveData Load()
+    {
+        string json = PlayerPrefs.GetString(SaveKey, string.Empty);
+
+        if (string.IsNullOrEmpty(json))
+            return new SaveData { SelectedCarId = DefaultSelectedCarId };
+
+        SaveData data = null;
+        try
+        {
+            data = JsonUtility.FromJson<SaveData>(json);
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"Не удалось прочитать сохранение: {e.Message}");
+        }
+
+        if (data == null)
+            return new SaveData { SelectedCarId = DefaultSelectedCarId };
+
+        if (data.UnlockedCars == null)
+            data.UnlockedCars = new List<string>();
+
+        if (string.IsNullOrEmpty(data.SelectedCarId))
+            data.SelectedCarId = DefaultSelectedCarId;
+
+        return data;
+    }
+
+    public void Save()
+    {
+        if (!_isDirty) return;
+
+        PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(_data));
+        PlayerPrefs.Save();
+        _isDirty = false;
+    }
+
+    public void Dispose()
+    {
+        Application.quitting -= Save;
+        Save();
+    }
+
+    public int GetCoins() => _data.Coins;
 
     public bool TrySpendCoins(int amount)
     {
-        int current = GetCoins();
-        if (current >= amount)
-        {
-            PlayerPrefs.SetInt(CoinsKey, current - amount);
-            PlayerPrefs.Save();
-            return true;
-        }
-        return false;
+        if (amount < 0 || _data.Coins < amount) return false;
+
+        _data.Coins -= amount;
+        _isDirty = true;
+        return true;
     }
 
     public void AddCoins(int amount)
     {
-        PlayerPrefs.SetInt(CoinsKey, GetCoins() + amount);
-        PlayerPrefs.Save();
+        if (amount <= 0) return;
+
+        _data.Coins += amount;
+        _isDirty = true;
     }
 
-    public bool IsCarUnlocked(string carId) => PlayerPrefs.GetInt(UnlockedCarsKey + carId, 0) == 1;
+    public bool IsCarUnlocked(string carId) => _data.UnlockedCars.Contains(carId);
 
     public void UnlockCar(string carId)
     {
-        PlayerPrefs.SetInt(UnlockedCarsKey + carId, 1);
-        PlayerPrefs.Save();
+        if (string.IsNullOrEmpty(carId) || _data.UnlockedCars.Contains(carId)) return;
+
+        _data.UnlockedCars.Add(carId);
+        _isDirty = true;
     }
 
     public void SelectCar(string carId)
     {
-        PlayerPrefs.SetString(SelectedCarKey, carId);
-        PlayerPrefs.Save();
+        if (string.IsNullOrEmpty(carId)) return;
+
+        _data.SelectedCarId = carId;
+        _isDirty = true;
     }
 
-    public string GetSelectedCarId() => PlayerPrefs.GetString(SelectedCarKey, "car_default");
+    public string GetSelectedCarId() => _data.SelectedCarId;
 }

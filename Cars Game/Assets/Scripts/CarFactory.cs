@@ -26,7 +26,8 @@ public class CarFactory : MonoBehaviour
             selectedData = _shopConfig.AllCars[0];
 
         GameObject carInstance = Instantiate(selectedData.Prefab, spawnPoint.position, spawnPoint.rotation);
-        
+        if (carInstance.TryGetComponent<PlayerMovement>(out var movement))
+            movement.Setup(selectedData);
         return carInstance;
     }
 }

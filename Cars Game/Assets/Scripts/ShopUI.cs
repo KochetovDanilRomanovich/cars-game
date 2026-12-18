@@ -90,7 +90,7 @@ public class ShopUI : MonoBehaviour
     private void UpdateView(CarData car, bool isUnlocked)
     {
         carNameText.text = car.DisplayName;
-        priceText.text = isUnlocked ? "Куплено" : $"Цена: {car.Price}";
+        priceText.text = isUnlocked ? "" : $"Price: {car.Price}";
 
         buyButton.gameObject.SetActive(!isUnlocked);
         playButton.gameObject.SetActive(isUnlocked);
@@ -98,6 +98,6 @@ public class ShopUI : MonoBehaviour
 
     private void UpdateCoinsText(int coins)
     {
-        coinsText.text = $"Монеты: {coins}";
+        coinsText.text = $"Money: {coins}";
     }
 }
